@@ -100,6 +100,7 @@
   .big-name { font-size: 40px; font-weight: 800; color: var(--red); letter-spacing: -0.02em; margin: 2px 0 8px; word-break: break-word; }
   .gift-no { display: flex; align-items: center; gap: 14px; text-align: left; background: #fff6e3; border: 1.5px solid #f2d899; border-radius: 14px; padding: 14px; margin-top: 12px; }
   .gift-no b.num { flex: none; width: 54px; height: 54px; border-radius: 12px; background: var(--gold); color: #fff; display: grid; place-items: center; font-size: 26px; }
+  .wish a { color: var(--red); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; word-break: break-all; }
   .wish { white-space: pre-wrap; word-break: break-word; background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 14px; margin-top: 10px; }
 
   /* Raadspel */
@@ -361,9 +362,29 @@ function lootjeCard(d) {
       h("div", null, h("b", null, `Schrijf nummer ${d.giftNo} op je kado.`), h("div", { class: "muted small" }, "Niet je naam en niet de naam van de ontvanger. Dat moeten de anderen straks raden!"))));
 }
 
+// Maakt van http(s)-linkjes in tekst klikbare links (veilig: alleen http/https, rest blijft tekst)
+function linkify(text) {
+  const out = [];
+  const re = /https?:\/\/[^\s<>"']+/g;
+  let last = 0, m;
+  while ((m = re.exec(text))) {
+    const url = m[0].replace(/[.,!?;:)\]]+$/, "");
+    if (m.index > last) out.push(text.slice(last, m.index));
+    let label = url;
+    try { const u = new URL(url); label = u.host.replace(/^www\./, "") + (u.pathname.length > 1 ? u.pathname : ""); } catch {}
+    if (label.length > 30) label = label.slice(0, 28) + "…";
+    out.push(h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, "🔗 ", label));
+    last = m.index + url.length;
+    re.lastIndex = last;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
 function setWish(el, target) {
   const text = target.wishlist?.trim();
-  el.textContent = text || `${target.name} heeft nog niks ingevuld. Kijk later nog eens.`;
+  if (text) el.replaceChildren(...linkify(text));
+  else el.textContent = `${target.name} heeft nog niks ingevuld. Kijk later nog eens.`;
   el.classList.toggle("muted", !text);
 }
 
@@ -371,11 +392,14 @@ function targetCard(d) {
   const box = h("div", { class: "wish" });
   setWish(box, d.target);
   live.targetWish = box;
-  return h("div", { class: "card" }, h("h2", null, `📝 Verlanglijstje van ${d.target.name}`), box);
+  return h("div", { class: "card" },
+    h("h2", null, `📝 Verlanglijstje van ${d.target.name}`),
+    h("p", { class: "muted small", style: "margin:0" }, "💶 Budget: €60 in totaal. Eén groot kado of een paar kleinere, dat mag jij kiezen."),
+    box);
 }
 
 function myWishCard(d) {
-  const ta = h("textarea", { placeholder: "Bijv.\n- Een goed boek (thriller)\n- Warme sokken maat 43\n- Iets lekkers 🍫" });
+  const ta = h("textarea", { maxlength: "3000", placeholder: "Bijv.\n- Draadloze koptelefoon (± €60)\n- Thriller van Nicci French (± €20)\n- https://www.bol.com/…\n- Iets lekkers 🍫" });
   ta.value = d.me.wishlist;
   const btn = h("button", { class: "btn green", onclick: async () => {
     busy(btn, true, "Opslaan…");
@@ -385,7 +409,9 @@ function myWishCard(d) {
   } }, "Opslaan");
   return h("div", { class: "card" },
     h("h2", null, "🎁 Mijn verlanglijstje"),
-    h("p", { class: "muted small" }, "🔒 Alleen degene die jou heeft getrokken (en de beheerder) ziet dit."),
+    h("p", { class: "muted small", style: "margin:0 0 4px" }, "🔒 Alleen degene die jou heeft getrokken (en de beheerder) ziet dit."),
+    h("p", { class: "muted small", style: "margin:0 0 4px" }, "💶 Budget: €60. Zet er één kado van €60 op, of een paar kleinere (bijv. 3× €20)."),
+    h("p", { class: "muted small", style: "margin:0 0 12px" }, "🔗 Plak gerust linkjes, die worden voor je Santa klikbaar."),
     ta, btn);
 }
 
@@ -531,7 +557,7 @@ function drawAdmin(d) {
           d.gamePhase === "round2" ? h("span", { class: "badge" }, `🎯 ${p.guessedTo}/${n - 1}`) : null)),
       h("details", { "data-id": p.id },
         h("summary", null, p.wishlist.trim() ? "Verlanglijstje & opties" : "Opties (nog geen verlanglijstje)"),
-        p.wishlist.trim() ? h("div", { class: "wish" }, p.wishlist) : null,
+        p.wishlist.trim() ? h("div", { class: "wish" }, linkify(p.wishlist)) : null,
         h("div", { class: "row", style: "margin-top:10px" },
           h("button", { class: "btn ghost small-btn", onclick: async () => { const pin = await ask(`Nieuwe code voor ${p.name}`, { input: "Minimaal 4 tekens", ok: "Opslaan" }); if (pin) adminDo("resetPin", { id: p.id, pin }).then((r) => r && toast("✓ Code aangepast")); } }, "Code resetten"),
           d.drawn ? null : h("button", { class: "btn ghost small-btn", onclick: async () => (await ask(`${p.name} verwijderen?`, { ok: "Verwijderen", danger: true })) && adminDo("remove", { id: p.id }) }, "Verwijderen"))))));
