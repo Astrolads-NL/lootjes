@@ -5,7 +5,7 @@ import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto
 export const config = { path: "/api" };
 
 // Wie mogen meedoen? Deelnemers kiezen hun naam uit deze lijst.
-const DEELNEMERS = ["Luuk", "Floor", "Joey", "Kylian", "Nick", "Jamie", "Paulina", "Zofia", "Sude", "Doa", "Thijs"];
+const DEELNEMERS = ["Jelle", "Dave", "Luuk", "Floor", "Joey", "Kylian", "Nick", "Jamie", "Paulina", "Zofia", "Sude", "Doa", "Thijs"];
 
 class HttpError extends Error {
   constructor(message, status = 400) {
