@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b3262b">
+<title>Lootjes 🎁</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<style>
+  :root {
+    --bg: #f7efe3;
+    --ink: #2a1b12;
+    --muted: #7d6b5c;
+    --red: #b3262b;
+    --red-dark: #8e1c21;
+    --green: #1e6a4c;
+    --gold: #e3a92b;
+    --card: #fffdf9;
+    --line: #eadccb;
+    --radius: 18px;
+    --tap: 52px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 17px;
+    line-height: 1.45;
+    color: var(--ink);
+    background: var(--bg);
+    min-height: 100dvh;
+  }
+  .top {
+    background: var(--red);
+    color: #fff;
+    padding: calc(14px + env(safe-area-inset-top)) 20px 26px;
+    border-radius: 0 0 28px 28px;
+    box-shadow: 0 6px 0 var(--red-dark);
+  }
+  .top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 560px; margin: 0 auto; }
+  .brand { font-weight: 800; font-size: 22px; letter-spacing: -0.02em; }
+  .top p { max-width: 560px; margin: 6px auto 0; opacity: .9; font-size: 15px; }
+  .link-btn { background: rgba(255,255,255,.16); color: #fff; border: 0; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 600; }
+  main { max-width: 560px; margin: 0 auto; padding: 18px 16px calc(40px + env(safe-area-inset-bottom)); display: grid; gap: 16px; }
+  .card { background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .card h2 { margin: 0 0 6px; font-size: 20px; letter-spacing: -0.01em; }
+  .card > p:first-of-type { margin-top: 0; }
+  .muted { color: var(--muted); font-size: 15px; }
+  .small { font-size: 14px; }
+  .center { text-align: center; }
+  label.field { display: grid; gap: 6px; font-weight: 600; font-size: 15px; margin-top: 14px; }
+  input, textarea, select {
+    width: 100%;
+    font: inherit;
+    font-size: 17px; /* voorkomt inzoomen op iPhone */
+    color: var(--ink);
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 13px 14px;
+    min-height: var(--tap);
+    outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(179,38,43,.15); }
+  textarea { min-height: 150px; resize: vertical; }
+  select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 36px; }
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; min-height: var(--tap); margin-top: 16px;
+    border: 0; border-radius: 14px;
+    background: var(--red); color: #fff;
+    font: inherit; font-weight: 700; font-size: 17px;
+    box-shadow: 0 4px 0 var(--red-dark);
+    transition: transform .08s, box-shadow .08s;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--red-dark); }
+  .btn:disabled { opacity: .6; }
+  .btn.green { background: var(--green); box-shadow: 0 4px 0 #134a34; }
+  .btn.ghost { background: transparent; color: var(--red); border: 1.5px solid var(--line); box-shadow: none; }
+  .btn.small-btn { min-height: 42px; font-size: 15px; margin-top: 0; width: auto; padding: 0 14px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row > .btn { flex: 1 1 140px; }
+  .msg { min-height: 1.2em; margin: 12px 0 0; font-size: 15px; font-weight: 600; color: var(--red); }
+  .msg.ok { color: var(--green); }
+  .names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  .name-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 56px; padding: 0 16px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; font: inherit; font-weight: 700; font-size: 17px; color: var(--ink); text-align: left; transition: transform .08s; }
+  .name-btn:active { transform: scale(.97); }
+  .name-btn.reg { background: #eef6f1; border-color: #b9dcc9; }
+  .name-btn .tick { color: var(--green); font-weight: 800; }
+  .name-btn:disabled { opacity: .4; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { background: #f1e5d4; border-radius: 999px; padding: 5px 11px; font-size: 14px; font-weight: 600; }
+
+  /* Lootje */
+  .ticket { margin: 18px auto 4px; width: 190px; height: 120px; border-radius: 14px; background: repeating-linear-gradient(135deg, #fff 0 14px, #fbeee0 14px 28px); border: 2px dashed var(--gold); display: grid; place-items: center; font-size: 54px; }
+  .shake { animation: shake .5s ease-in-out 3; }
+  @keyframes shake { 0%,100% { transform: rotate(0) } 25% { transform: rotate(-9deg) scale(1.05) } 75% { transform: rotate(9deg) scale(1.05) } }
+  .reveal { text-align: center; animation: pop .45s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes pop { from { transform: scale(.6); opacity: 0 } to { transform: scale(1); opacity: 1 } }
+  .big-name { font-size: 40px; font-weight: 800; color: var(--red); letter-spacing: -0.02em; margin: 2px 0 8px; word-break: break-word; }
+  .gift-no { display: flex; align-items: center; gap: 14px; text-align: left; background: #fff6e3; border: 1.5px solid #f2d899; border-radius: 14px; padding: 14px; margin-top: 12px; }
+  .gift-no b.num { flex: none; width: 54px; height: 54px; border-radius: 12px; background: var(--gold); color: #fff; display: grid; place-items: center; font-size: 26px; }
+  .wish { white-space: pre-wrap; word-break: break-word; background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 14px; margin-top: 10px; }
+
+  /* Raadspel */
+  .game-hero { background: var(--green); color: #fff; border: 0; }
+  .game-hero .muted { color: rgba(255,255,255,.85); }
+  .game-hero .gift .muted { color: var(--muted); }
+  .gift { border: 1.5px solid var(--line); border-radius: 16px; padding: 14px; margin-top: 12px; background: #fff; }
+  .gift-head { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; }
+  .gift-head .num { width: 38px; height: 38px; border-radius: 10px; background: var(--red); color: #fff; display: grid; place-items: center; font-size: 18px; flex: none; }
+  .gift-head .lbl { font-weight: 600; font-size: 15px; color: var(--muted); }
+  .gift.own { background: #f6efe6; color: var(--muted); }
+  .gift.own .num { background: var(--muted); }
+  .gift .pair { display: grid; gap: 8px; margin-top: 10px; }
+  .gift .pair label { display: grid; gap: 4px; font-size: 14px; font-weight: 700; color: var(--muted); }
+  .gift.done { border-color: #9cc9b5; }
+  .progress { height: 10px; background: rgba(255,255,255,.25); border-radius: 99px; overflow: hidden; margin-top: 12px; }
+  .progress i { display: block; height: 100%; background: var(--gold); width: 0; transition: width .3s; }
+
+  /* Uitslag */
+  .score { display: flex; align-items: center; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+  .score:last-child { border-bottom: 0; }
+  .score .pos { width: 34px; text-align: center; font-size: 22px; font-weight: 800; }
+  .score .nm { flex: 1; font-weight: 700; }
+  .score .pts { font-weight: 800; font-size: 18px; }
+  .score.me { background: #fff6e3; border-radius: 12px; }
+
+  /* Beheer */
+  .person { border-top: 1px solid var(--line); padding: 12px 0; }
+  .person:first-of-type { border-top: 0; }
+  .person-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; }
+  .badge { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: #f1e5d4; color: var(--muted); white-space: nowrap; }
+  .badge.ok { background: #dcefe6; color: var(--green); }
+  details summary { cursor: pointer; font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .seg button { min-height: 48px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font: inherit; font-weight: 700; font-size: 15px; color: var(--ink); }
+  .seg button.on { background: var(--green); border-color: var(--green); color: #fff; }
+
+  .overlay { position: fixed; inset: 0; z-index: 20; background: rgba(42,27,18,.45); display: flex; align-items: flex-end; justify-content: center; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+  .sheet { width: 100%; max-width: 520px; background: var(--card); border-radius: 22px; padding: 20px; animation: pop .25s ease-out; }
+  .sheet-q { margin: 0 0 12px; font-weight: 700; font-size: 18px; }
+  .toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(120px); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 999px; font-weight: 700; font-size: 15px; transition: transform .25s; z-index: 10; white-space: nowrap; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .foot { text-align: center; margin-top: 8px; }
+  .foot a { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const TITLE = "Lootjes 🎁"; // pas aan naar wens, bv. "Sinterklaas bij Dave 🎁"
+const POLL_MS = 8000;
+
+const $app = document.getElementById("app");
+const $toast = document.getElementById("toast");
+let session = load("lootjes-session", localStorage); // { name, pin }
+let adminCode = load("lootjes-admin", sessionStorage) || "";
+let pollTimer = null;
+let lastKey = "";
+let live = {}; // elementen die tijdens pollen worden bijgewerkt
+
+function load(k, st) { try { return JSON.parse(st.getItem(k)); } catch { return null; } }
+function keep(k, v, st) { try { v == null ? st.removeItem(k) : st.setItem(k, JSON.stringify(v)); } catch {} }
+
+// Kleine helper om elementen te bouwen zonder innerHTML (veilig tegen rare invoer)
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "value") el.value = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat(9)) {
+    if (kid == null || kid === false) continue;
+    el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+
+async function api(body) {
+  let r, data;
+  try {
+    r = await fetch("/api", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    data = await r.json();
+  } catch { throw Object.assign(new Error("Geen verbinding. Probeer het nog eens."), { status: 0 }); }
+  if (!r.ok || data.error) throw Object.assign(new Error(data.error || "Er ging iets mis."), { status: r.status });
+  return data;
+}
+
+let toastTimer;
+function toast(text) {
+  $toast.textContent = text;
+  $toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $toast.classList.remove("show"), 1800);
+}
+
+function shell(subtitle, right, ...cards) {
+  $app.replaceChildren(
+    h("header", { class: "top" },
+      h("div", { class: "top-row" }, h("div", { class: "brand" }, TITLE), right || null),
+      subtitle ? h("p", null, subtitle) : null),
+    h("main", null, ...cards)
+  );
+  window.scrollTo(0, 0);
+}
+
+// Eigen bevestig-/invoervenster (werkt overal, ook waar confirm/prompt geblokkeerd zijn)
+function ask(message, opts = {}) {
+  return new Promise((resolve) => {
+    const input = opts.input ? h("input", { type: "text", placeholder: opts.input, autocomplete: "off" }) : null;
+    const close = (v) => { overlay.remove(); resolve(v); };
+    const okBtn = h("button", { class: `btn${opts.danger ? "" : " green"}`, type: "submit" }, opts.ok || "Oké");
+    const overlay = h("div", { class: "overlay", onclick: (e) => e.target === overlay && close(null) },
+      h("form", { class: "sheet", onsubmit: (e) => { e.preventDefault(); close(input ? input.value : true); } },
+        h("p", { class: "sheet-q" }, message),
+        input,
+        h("div", { class: "row" }, h("button", { class: "btn ghost", type: "button", onclick: () => close(null) }, "Annuleren"), okBtn)));
+    document.body.append(overlay);
+    (input || okBtn).focus();
+  });
+}
+
+function stopPoll() { clearInterval(pollTimer); pollTimer = null; }
+function busy(btn, on, text) { btn.disabled = on; if (text) btn.textContent = text; }
+
+/* ---------- Routing ---------- */
+function route() {
+  stopPoll();
+  lastKey = "";
+  if (location.hash === "#beheer") return adminCode ? renderAdmin() : renderAdminLogin();
+  return session ? renderDash() : renderStart();
+}
+window.addEventListener("hashchange", route);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && pollTimer) pollTick(); });
+
+/* ---------- Aanmelden / inloggen ---------- */
+async function renderStart() {
+  shell(null, null, h("p", { class: "muted center" }, "Laden…"));
+  let st;
+  try { st = await api({ action: "status" }); }
+  catch (e) { return shell(null, null, h("div", { class: "card" }, h("p", null, e.message), h("button", { class: "btn", onclick: () => renderStart() }, "Opnieuw proberen"))); }
+
+  const reg = new Set(st.registered.map((n) => n.toLowerCase()));
+  const grid = h("div", { class: "names" }, st.names.map((n) => {
+    const isReg = reg.has(n.toLowerCase());
+    const out = st.drawn && !isReg; // na het verdelen kun je niet meer instappen
+    return h("button", { type: "button", class: `name-btn${isReg ? " reg" : ""}`, disabled: out, onclick: () => pickName(n, isReg) },
+      h("span", null, n), h("span", { class: "tick" }, isReg ? "✓" : ""));
+  }));
+
+  shell(st.drawn ? "De lootjes zijn verdeeld. Tik op je naam om in te loggen." : "Doe mee met lootjes trekken! Tik op je naam om te beginnen.", null,
+    h("div", { class: "card" },
+      h("h2", null, "Wie ben jij?"),
+      h("p", { class: "muted small", style: "margin:0" }, st.drawn ? "Grijze namen doen niet mee." : `${st.registered.length} van ${st.names.length} aangemeld (✓)`),
+      grid),
+    h("div", { class: "foot" }, h("a", { href: "#beheer" }, "Beheer")));
+}
+
+function pickName(name, isReg) {
+  const pin = h("input", { type: "password", placeholder: isReg ? "Je geheime code" : "Minimaal 4 tekens", autocomplete: isReg ? "current-password" : "new-password" });
+  const msg = h("p", { class: "msg" });
+  const submit = h("button", { class: "btn", type: "submit" }, isReg ? "Inloggen" : "Meedoen 🎉");
+  const form = h("form", { onsubmit: async (ev) => {
+      ev.preventDefault();
+      msg.textContent = "";
+      const creds = { name, pin: pin.value };
+      busy(submit, true);
+      try {
+        if (!isReg) await api({ action: "register", ...creds });
+        await api({ action: "me", ...creds });
+        session = creds;
+        keep("lootjes-session", session, localStorage);
+        renderDash();
+      } catch (e) { msg.textContent = e.message; busy(submit, false); }
+    } },
+    h("h2", null, `Hoi ${name}! 👋`),
+    h("p", { class: "muted" }, isReg
+      ? "Vul de geheime code in die je bij het aanmelden koos."
+      : "Verzin een geheime code (niet je pinpas-code 😉). Daarmee log je later weer in, ook op de avond zelf."),
+    h("label", { class: "field" }, isReg ? "Geheime code" : "Kies je geheime code", pin),
+    submit, msg,
+    isReg ? h("p", { class: "muted small center", style: "margin:4px 0 0" }, "Code vergeten? Vraag de beheerder om een nieuwe.") : null,
+    h("button", { class: "btn ghost", type: "button", onclick: () => renderStart() }, "Niet jij? Kies een andere naam"));
+  shell(null, null, h("div", { class: "card" }, form));
+  pin.focus();
+}
+
+/* ---------- Dashboard ---------- */
+function logout() {
+  session = null;
+  keep("lootjes-session", null, localStorage);
+  route();
+}
+
+async function renderDash() {
+  shell(null, null, h("p", { class: "muted center" }, "Laden…"));
+  let d;
+  try { d = await api({ action: "me", ...session }); }
+  catch (e) {
+    if (e.status === 401) return logout();
+    return shell(null, null, h("div", { class: "card" }, h("p", null, e.message), h("button", { class: "btn", onclick: renderDash }, "Opnieuw proberen")));
+  }
+  drawDash(d);
+  stopPoll();
+  pollTimer = setInterval(pollTick, POLL_MS);
+}
+
+const keyOf = (d) => [d.drawn, d.revealed, d.gamePhase].join("|");
+
+async function pollTick() {
+  if (location.hash === "#beheer" || !session) return;
+  try {
+    const d = await api({ action: "me", ...session });
+    if (keyOf(d) !== lastKey) { drawDash(d); if (d.gamePhase === "round1") toast("📦 Ronde 1 is begonnen!"); if (d.gamePhase === "round2") toast("🎯 Ronde 2 is begonnen!"); if (d.gamePhase === "closed") toast("🔒 Het raden is gesloten"); }
+    else if (live.targetWish && d.target) setWish(live.targetWish, d.target);
+  } catch (e) { if (e.status === 401) logout(); }
+}
+
+function drawDash(d) {
+  lastKey = keyOf(d);
+  live = {};
+  const cards = [];
+  if (d.gamePhase === "round1" || d.gamePhase === "round2") cards.push(gameCard(d));
+  if (d.gamePhase === "closed") cards.push(closedCard());
+  cards.push(lootjeCard(d));
+  if (d.revealed) cards.push(targetCard(d));
+  cards.push(myWishCard(d));
+  shell(`Hoi ${d.me.name}!`, h("button", { class: "link-btn", onclick: logout }, "Uitloggen"), ...cards);
+}
+
+function lootjeCard(d) {
+  if (!d.drawn) {
+    return h("div", { class: "card" },
+      h("h2", null, "⏳ Even geduld"),
+      h("p", { class: "muted" }, "Zodra iedereen zich heeft aangemeld, worden de lootjes verdeeld. Deze pagina ververst vanzelf. Vul alvast je verlanglijstje in!"));
+  }
+  if (!d.revealed) {
+    const ticket = h("div", { class: "ticket" }, "🎟️");
+    const btn = h("button", { class: "btn", onclick: async () => {
+      busy(btn, true, "Schudden…");
+      ticket.classList.add("shake");
+      try {
+        const [next] = await Promise.all([api({ action: "reveal", ...session }), new Promise((r) => setTimeout(r, 1500))]);
+        drawDash(next);
+      } catch (e) { toast(e.message); busy(btn, false, "Trek je lootje"); ticket.classList.remove("shake"); }
+    } }, "Trek je lootje");
+    return h("div", { class: "card center" }, h("h2", null, "Je lootje ligt klaar"), h("p", { class: "muted" }, "Zorg dat niemand meekijkt 👀"), ticket, btn);
+  }
+  return h("div", { class: "card" },
+    h("div", { class: "reveal" },
+      h("p", { class: "muted" }, "Jij koopt een kado voor"),
+      h("div", { class: "big-name" }, d.target.name)),
+    h("div", { class: "gift-no" },
+      h("b", { class: "num" }, d.giftNo),
+      h("div", null, h("b", null, `Schrijf nummer ${d.giftNo} op je kado.`), h("div", { class: "muted small" }, "Niet je naam en niet de naam van de ontvanger. Dat moeten de anderen straks raden!"))));
+}
+
+function setWish(el, target) {
+  const text = target.wishlist?.trim();
+  el.textContent = text || `${target.name} heeft nog niks ingevuld. Kijk later nog eens.`;
+  el.classList.toggle("muted", !text);
+}
+
+function targetCard(d) {
+  const box = h("div", { class: "wish" });
+  setWish(box, d.target);
+  live.targetWish = box;
+  return h("div", { class: "card" }, h("h2", null, `📝 Verlanglijstje van ${d.target.name}`), box);
+}
+
+function myWishCard(d) {
+  const ta = h("textarea", { placeholder: "Bijv.\n- Een goed boek (thriller)\n- Warme sokken maat 43\n- Iets lekkers 🍫" });
+  ta.value = d.me.wishlist;
+  const btn = h("button", { class: "btn green", onclick: async () => {
+    busy(btn, true, "Opslaan…");
+    try { await api({ action: "wishlist", wishlist: ta.value, ...session }); toast("✓ Verlanglijstje opgeslagen"); }
+    catch (e) { toast(e.message); }
+    busy(btn, false, "Opslaan");
+  } }, "Opslaan");
+  return h("div", { class: "card" },
+    h("h2", null, "🎁 Mijn verlanglijstje"),
+    h("p", { class: "muted small" }, "🔒 Alleen degene die jou heeft getrokken (en de beheerder) ziet dit."),
+    ta, btn);
+}
+
+function gameCard(d) {
+  const round = d.gamePhase === "round1" ? 1 : 2;
+  const field = round === 1 ? "from" : "to";
+  const guesses = structuredClone(d.myGuesses || {});
+  const others = d.gifts.filter((g) => g.num !== d.giftNo);
+  const names = Object.fromEntries(d.players.map((p) => [p.id, p.name]));
+  const people = [...d.players].sort((a, b) => a.name.localeCompare(b.name));
+  const bar = h("i");
+  const count = h("span");
+  let saveTimer;
+
+  function refreshProgress() {
+    const done = others.filter((g) => guesses[g.num]?.[field]).length;
+    bar.style.width = `${others.length ? (done / others.length) * 100 : 0}%`;
+    count.textContent = `${done} van ${others.length} kado's ingevuld`;
+  }
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async () => {
+      try { await api({ action: "guess", guesses, ...session }); toast("✓ Opgeslagen"); }
+      catch (e) { toast(e.message); if (e.status === 400) pollTick(); }
+    }, 400);
+  }
+
+  const list = d.gifts.map((g) => {
+    const head = (sub) => h("div", { class: "gift-head" }, h("span", { class: "num" }, g.num), h("span", null, `Kado ${g.num}`, sub ? h("div", { class: "lbl" }, sub) : null));
+    if (g.num === d.giftNo) return h("div", { class: "gift own" }, head("Dit is jouw kado, die hoef je niet te raden 😉"));
+
+    const box = h("div", { class: `gift${guesses[g.num]?.[field] ? " done" : ""}` });
+    const sel = h("select", { onchange: () => {
+      guesses[g.num] = { ...(guesses[g.num] || {}), [field]: sel.value || undefined };
+      box.classList.toggle("done", !!sel.value);
+      refreshProgress();
+      save();
+    } },
+      h("option", { value: "" }, "Kies wie…"),
+      people.filter((p) => round === 2 || p.id !== d.me.id).map((p) =>
+        h("option", { value: p.id, selected: guesses[g.num]?.[field] === p.id }, p.id === d.me.id ? `${p.name} (ik)` : p.name)));
+
+    box.append(head(g.label),
+      h("div", { class: "pair" },
+        round === 2 ? h("div", { class: "muted small" }, "📦 Ronde 1, jouw gok: ", h("b", null, names[guesses[g.num]?.from] || "niet ingevuld")) : null,
+        h("label", null, round === 1 ? "📦 Door wie ingepakt?" : "🎯 Voor wie is dit kado?", sel)));
+    return box;
+  });
+  refreshProgress();
+
+  return h("div", { class: "card game-hero" },
+    h("h2", null, round === 1 ? "📦 Ronde 1: door wie ingepakt?" : "🎯 Ronde 2: voor wie is het?"),
+    h("p", { class: "muted" }, round === 1
+      ? "Bekijk de kado's goed: inpakpapier, handschrift, strikjes… Kies per kado wie het heeft ingepakt."
+      : "Kies per kado voor wie het bedoeld is. Je gok van ronde 1 ligt vast."),
+    h("p", { class: "small", style: "margin:4px 0 0" }, "Alles wordt meteen opgeslagen. Je kunt aanpassen tot de beheerder de ronde sluit."),
+    h("div", { class: "progress" }, bar),
+    h("p", { class: "small", style: "margin:8px 0 0" }, count),
+    h("div", { style: "color:var(--ink)" }, list));
+}
+
+function closedCard() {
+  return h("div", { class: "card game-hero center" },
+    h("h2", null, "🔒 Het raden is gesloten"),
+    h("p", { class: "muted", style: "margin:0" }, "De jury telt de punten. De uitslag volgt zo!"));
+}
+
+/* ---------- Beheer ---------- */
+function renderAdminLogin() {
+  const code = h("input", { type: "password", placeholder: "Beheerderscode", autocomplete: "off" });
+  const msg = h("p", { class: "msg" });
+  const btn = h("button", { class: "btn", type: "submit" }, "Inloggen");
+  shell("Beheer", h("a", { class: "link-btn", href: "#", style: "text-decoration:none" }, "← Terug"),
+    h("div", { class: "card" }, h("form", { onsubmit: async (ev) => {
+      ev.preventDefault();
+      busy(btn, true);
+      try {
+        const data = await api({ admin: true, action: "overview", code: code.value });
+        adminCode = code.value;
+        keep("lootjes-admin", adminCode, sessionStorage);
+        drawAdmin(data);
+      } catch (e) { msg.textContent = e.message; busy(btn, false); }
+    } }, h("label", { class: "field" }, "Code", code), btn, msg)));
+}
+
+async function adminDo(action, extra) {
+  try {
+    const data = await api({ admin: true, code: adminCode, action, ...extra });
+    drawAdmin(data);
+    return data;
+  } catch (e) {
+    if (e.status === 401) { adminCode = ""; keep("lootjes-admin", null, sessionStorage); return renderAdminLogin(); }
+    toast(e.message);
+  }
+}
+
+async function renderAdmin() {
+  shell("Beheer", null, h("p", { class: "muted center" }, "Laden…"));
+  await adminDo("overview");
+  stopPoll();
+  pollTimer = setInterval(() => {
+    const a = document.activeElement;
+    if (location.hash !== "#beheer" || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) return;
+    const open = [...document.querySelectorAll("details[open]")].map((x) => x.dataset.id);
+    adminDo("overview").then(() => open.forEach((id) => document.querySelector(`details[data-id="${CSS.escape(id)}"]`)?.setAttribute("open", "")));
+  }, 15000);
+}
+
+function drawAdmin(d) {
+  const n = d.people.length;
+  const revealed = d.people.filter((p) => p.revealed).length;
+
+  const phaseCard = h("div", { class: "card" },
+    h("h2", null, d.drawn ? "🎟️ Lootjes zijn verdeeld" : "✍️ Aanmelden is open"),
+    h("p", { class: "muted" }, d.drawn ? `Getrokken: ${revealed} van ${n}.` : `${n} van ${d.total} aangemeld.`),
+    !d.drawn && d.missing.length ? h("p", { class: "muted small" }, "Nog niet: ", h("b", null, d.missing.join(", "))) : null,
+    !d.drawn
+      ? h("button", { class: "btn", disabled: n < 3, onclick: async () => (await ask(d.missing.length
+          ? `Nog niet aangemeld: ${d.missing.join(", ")}. Toch verdelen onder ${n} mensen? Zij kunnen daarna niet meer meedoen.`
+          : `Iedereen is er! Lootjes verdelen onder ${n} mensen?`, { ok: "Verdelen" })) && adminDo("draw") }, n < 3 ? "Minimaal 3 deelnemers nodig" : "🎲 Lootjes verdelen")
+      : d.gamePhase === "off"
+        ? h("div", { class: "row" },
+            h("button", { class: "btn ghost", onclick: async () => (await ask("Opnieuw verdelen? Iedereen moet dan opnieuw trekken en krijgt een nieuw kadonummer.", { ok: "Opnieuw verdelen" })) && adminDo("draw") }, "Opnieuw verdelen"),
+            h("button", { class: "btn ghost", onclick: async () => (await ask("Aanmelden heropenen? De huidige verdeling vervalt.", { ok: "Heropenen" })) && adminDo("undraw") }, "Aanmelden heropenen"))
+        : null);
+
+  const gameCardAdmin = d.drawn ? h("div", { class: "card" },
+    h("h2", null, "🕵️ Raadspel"),
+    h("p", { class: "muted small" }, "Ronde 1 vóór het diner: door wie ingepakt? Ronde 2 na het uitpakken: voor wie? Met ‘Gesloten’ stopt het raden. De uitslag zie alleen jij, hieronder."),
+    h("div", { class: "seg" }, [["off", "Uit"], ["round1", "📦 Ronde 1"], ["round2", "🎯 Ronde 2"], ["closed", "🔒 Gesloten"]].map(([k, label]) =>
+      h("button", { class: d.gamePhase === k ? "on" : "", onclick: () => d.gamePhase !== k && adminDo("setGame", { phase: k }) }, label)))) : null;
+
+  const peopleCard = h("div", { class: "card" },
+    h("h2", null, `👥 Deelnemers (${n})`),
+    n ? null : h("p", { class: "muted" }, "Nog niemand aangemeld."),
+    d.people.map((p) => h("div", { class: "person" },
+      h("div", { class: "person-top" },
+        h("span", null, p.name, p.target ? h("span", { class: "muted small" }, ` → ${p.target}`) : null),
+        h("span", { class: "row", style: "gap:6px" },
+          p.giftNo ? h("span", { class: "badge" }, `#${p.giftNo}`) : null,
+          d.drawn ? h("span", { class: `badge${p.revealed ? " ok" : ""}` }, p.revealed ? "getrokken" : "nog niet") : null,
+          d.gamePhase === "round1" ? h("span", { class: "badge" }, `📦 ${p.guessedFrom}/${n - 1}`) : null,
+          d.gamePhase === "round2" ? h("span", { class: "badge" }, `🎯 ${p.guessedTo}/${n - 1}`) : null)),
+      h("details", { "data-id": p.id },
+        h("summary", null, p.wishlist.trim() ? "Verlanglijstje & opties" : "Opties (nog geen verlanglijstje)"),
+        p.wishlist.trim() ? h("div", { class: "wish" }, p.wishlist) : null,
+        h("div", { class: "row", style: "margin-top:10px" },
+          h("button", { class: "btn ghost small-btn", onclick: async () => { const pin = await ask(`Nieuwe code voor ${p.name}`, { input: "Minimaal 4 tekens", ok: "Opslaan" }); if (pin) adminDo("resetPin", { id: p.id, pin }).then((r) => r && toast("✓ Code aangepast")); } }, "Code resetten"),
+          d.drawn ? null : h("button", { class: "btn ghost small-btn", onclick: async () => (await ask(`${p.name} verwijderen?`, { ok: "Verwijderen", danger: true })) && adminDo("remove", { id: p.id }) }, "Verwijderen"))))));
+
+  const giftsCard = d.drawn ? h("div", { class: "card" },
+    h("h2", null, "🎁 Kado's"),
+    h("p", { class: "muted small" }, "Optioneel: geef elk kado een korte omschrijving (bv. ‘Grote doos met strik’, na het uitpakken ‘Rode sjaal’). Spelers zien die bij het raden."),
+    [...d.people].filter((p) => p.giftNo).sort((a, b) => a.giftNo - b.giftNo).map((p) => {
+      const inp = h("input", { type: "text", placeholder: "Omschrijving", maxlength: "80", value: d.labels[p.giftNo] || "",
+        onchange: () => adminDo("label", { num: p.giftNo, label: inp.value }).then((r) => r && toast("✓ Opgeslagen")) });
+      return h("div", { class: "gift" },
+        h("div", { class: "gift-head" }, h("span", { class: "num" }, p.giftNo), h("span", { class: "lbl" }, `Van ${p.name} → voor ${p.target}`)),
+        h("div", { style: "margin-top:10px" }, inp));
+    })) : null;
+
+  const final = d.gamePhase === "closed";
+  const scoreCard = d.results && d.gamePhase !== "off" ? h("div", { class: "card" },
+    h("h2", null, final ? "🏆 Eindstand" : "📊 Tussenstand"),
+    h("p", { class: "muted small" }, `Alleen jij ziet dit. Max ${d.results.max} punten + 2 bonus.`),
+    d.results.scores.map((s, i) => h("div", { class: "score" }, h("span", { class: "pos" }, final ? ["🥇", "🥈", "🥉"][i] || i + 1 : i + 1), h("span", { class: "nm" }, s.name, h("div", { class: "muted small" }, `📦 ${s.fromPoints} · 🎯 ${s.toPoints}${s.bonus ? ` · 🏅 +${s.bonus}` : ""}`)), h("span", { class: "pts" }, s.points)))) : null;
+
+  const gifts = [...d.people].filter((p) => p.giftNo).sort((a, b) => a.giftNo - b.giftNo);
+  const bonusSel = h("select", { onchange: () => adminDo("bonus", { num: bonusSel.value }).then((r) => r && toast(bonusSel.value ? "🏅 Bonus toegekend" : "Bonus gewist")) },
+    h("option", { value: "" }, "Nog niet gekozen"),
+    gifts.map((p) => h("option", { value: p.giftNo, selected: d.bonusGift === p.giftNo }, `Kado ${p.giftNo}${d.labels[p.giftNo] ? ` · ${d.labels[p.giftNo]}` : ""} (van ${p.name})`)));
+  const bonusCard = d.drawn ? h("div", { class: "card" },
+    h("h2", null, "🏅 Mooist ingepakt"),
+    h("p", { class: "muted small" }, "Kies het mooist ingepakte kado. De inpakker krijgt 2 bonuspunten. Alleen jij ziet dit."),
+    bonusSel) : null;
+
+  const danger = h("div", { class: "card" },
+    h("h2", null, "⚠️ Alles wissen"),
+    h("p", { class: "muted small" }, "Verwijdert alle deelnemers, lootjes en antwoorden. Handig voor volgend jaar."),
+    h("button", { class: "btn ghost", onclick: async () => (await ask("Typ WISSEN om alles te verwijderen.", { input: "WISSEN", ok: "Alles wissen", danger: true })) === "WISSEN" && adminDo("resetAll").then(() => toast("Alles gewist")) }, "Alles wissen"));
+
+  shell("Beheer", h("a", { class: "link-btn", href: "#", style: "text-decoration:none" }, "← Terug"),
+    phaseCard, gameCardAdmin, scoreCard, bonusCard, giftsCard, peopleCard, danger,
+    h("div", { class: "foot" }, h("a", { href: "#", onclick: (e) => { e.preventDefault(); adminCode = ""; keep("lootjes-admin", null, sessionStorage); location.hash = ""; } }, "Uitloggen als beheerder")));
+}
+
+route();
+</script>
+</body>
+</html>
